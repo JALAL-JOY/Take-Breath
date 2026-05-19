@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Take Breath — Premium Habit Tracker & Multi-Journey Dashboard</title>
+  <!-- SEO & Social Meta Tags -->
+  <meta name="description" content="Take Breath is a minimalist, beautiful local web application to track self-control journeys, build streaks, conquer smartphone addiction, and earn legendary ranks.">
+  <meta name="theme-color" content="#0f172a">
+  
+  <!-- Premium Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Full Screen Confetti/Particle Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Full-Screen Milestone Celebration Modal -->
+  <div id="celebration-overlay" class="celebration-overlay hidden">
+    <div class="celebration-card glass-panel">
+      <div class="celebration-glow"></div>
+      <div class="celebration-content">
+        <div class="trophy-wrapper" id="celebration-icon-box">
+          👑
+        </div>
+        <h2 id="celebration-title">RANK UNLOCKED</h2>
+        <h3 id="celebration-rank-name">THE SOVEREIGN KING</h3>
+        <p id="celebration-desc">You have successfully abstained for 120 days. You have conquered your biological impulses and rule your life with absolute authority.</p>
+        
+        <div class="celebration-stat-row">
+          <div class="c-stat">
+            <span id="celebration-days-count">120</span>
+            <span class="c-label">Days Clean</span>
+          </div>
+          <div class="c-stat">
+            <span id="celebration-rank-bonus">Legendary</span>
+            <span class="c-label">Rank Status</span>
+          </div>
+        </div>
+
+        <button id="close-celebration-btn" class="btn btn-primary glow-effect">
+          <span>Claim My Crown</span>
+          <span>⚡</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header Section -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-wrapper">
+          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 21C16.9706 21 21 16.9706 21 12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21Z" stroke="url(#logo-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 3C12 3 15 8 15 12C15 16 12 21 12 21C12 21 9 16 9 12C9 8 12 3 12 3Z" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 12H21" stroke="url(#logo-grad)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="logo-grad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#818cf8"/>
+                <stop offset="1" stop-color="#c084fc"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Take Breath</h1>
+          <p class="tagline">Calmness is mastery. One day at a time.</p>
+        </div>
+      </div>
+      
+      <!-- Segmented Journey Switcher -->
+      <div class="journey-switcher-container">
+        <button id="journey-btn-breath" class="journey-tab active" data-journey="breath">
+          <span class="tab-icon">🎯Working Plan </span>
+          <span class="tab-label"></span>
+        </button>
+        <button id="journey-btn-digital" class="journey-tab" data-journey="digital">
+          <span class="tab-icon">☠️</span>
+          <span class="tab-label">Take Breath </span>
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <!-- Theme Toggle Button -->
+        <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark/light mode">
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-grid">
+      
+      <!-- Hero / Stats Panel -->
+      <section class="hero-card glass-panel" id="main-hero">
+        <div class="hero-bg-shapes">
+          <div class="shape shape-1"></div>
+          <div class="shape shape-2"></div>
+        </div>
+        
+        <div class="hero-content">
+          <div class="welcome-box">
+            <h2 id="greeting-text">Welcome Back</h2>
+            <p id="motivational-sub" class="quote-text">Take a deep breath and center your focus.</p>
+          </div>
+          
+          <div class="stats-row">
+            <!-- Dynamic Rank Tier Badge (NEW) -->
+            <div class="stat-box rank-badge-box rank-initiate" id="rank-badge-container">
+              <div class="rank-avatar" id="rank-avatar-emoji">🌱</div>
+              <div class="stat-info">
+                <span class="stat-value" id="current-rank-label">Initiate</span>
+                <span class="stat-label">Current Tier</span>
+              </div>
+            </div>
+
+            <!-- Streak Counter -->
+            <div class="stat-box streak-box">
+              <div class="streak-badge">
+                <span class="fire-emoji">🔥</span>
+              </div>
+              <div class="stat-info">
+                <span class="stat-value" id="current-streak">0</span>
+                <span class="stat-label">Current Streak</span>
+              </div>
+            </div>
+
+            <!-- Best Streak -->
+            <div class="stat-box streak-box best-streak">
+              <div class="streak-badge golden">
+                <span class="fire-emoji">👑</span>
+              </div>
+              <div class="stat-info">
+                <span class="stat-value" id="max-streak">0</span>
+                <span class="stat-label">Best Streak</span>
+              </div>
+            </div>
+
+            <!-- Completion Ring -->
+            <div class="stat-box progress-ring-box">
+              <div class="progress-ring-container">
+                <svg class="progress-ring" width="80" height="80">
+                  <circle class="progress-ring-circle-bg" stroke="rgba(255,255,255,0.06)" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                  <circle class="progress-ring-circle" id="completion-ring" stroke="url(#ring-grad)" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                  <defs>
+                    <linearGradient id="ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#6366f1" />
+                      <stop offset="100%" stop-color="#10b981" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div class="progress-percentage"><span id="completion-rate">0</span>%</div>
+              </div>
+              <div class="stat-info">
+                <span class="stat-value" id="total-days">0</span>
+                <span class="stat-label">Success Days</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Yesterday's Status & Check-in Call To Action -->
+          <div class="checkin-section">
+            <div class="last-checkin-info" id="last-checkin-banner">
+              <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
+              </svg>
+              <span id="last-checkin-text">Loading checking status...</span>
+            </div>
+            
+            <div class="checkin-actions-row">
+              <button id="mark-success-btn" class="btn btn-primary btn-large glow-effect">
+                <span class="btn-text">Mark Today as Successful</span>
+                <span class="btn-icon">✨</span>
+              </button>
+              <button id="relapse-btn" class="btn btn-secondary relapse-btn" title="Reset current streak for this journey">
+                <span>Report Relapse ⚠️</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Calendar Section -->
+      <section class="calendar-card glass-panel">
+        <div class="card-header">
+          <div class="calendar-title-row">
+            <h3 class="card-title">Journey Tracker</h3>
+            <span class="month-indicator" id="month-year-label">January 2026</span>
+          </div>
+          <div class="calendar-nav">
+            <button id="prev-month-btn" class="icon-btn sm" aria-label="Previous Month">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6"/>
+              </svg>
+            </button>
+            <button id="today-btn" class="btn btn-secondary btn-sm">Today</button>
+            <button id="next-month-btn" class="icon-btn sm" aria-label="Next Month">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 18 6-6-6-6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="calendar-body">
+          <div class="weekdays-grid">
+            <div>Mon</div>
+            <div>Tue</div>
+            <div>Wed</div>
+            <div>Thu</div>
+            <div>Fri</div>
+            <div>Sat</div>
+            <div>Sun</div>
+          </div>
+          <div class="days-grid" id="calendar-days-container">
+            <!-- Dynamically populated days -->
+          </div>
+        </div>
+
+        <div class="calendar-legend">
+          <div class="legend-item"><span class="legend-dot current-day-dot"></span>Current Day</div>
+          <div class="legend-item"><span class="legend-dot success-day-dot"></span>Successful (X)</div>
+          <div class="legend-item"><span class="legend-dot plan-day-dot"></span>Has Planned Goals</div>
+          <div class="legend-item"><span class="legend-dot future-day-dot"></span>Future Days</div>
+        </div>
+      </section>
+
+      <!-- Planner Panel (Side / Bottom) -->
+      <section class="planner-card glass-panel" id="planner-section">
+        <div class="card-header">
+          <h3 class="card-title" id="planner-title">Daily Planner</h3>
+          <span class="selected-date-badge" id="selected-date-label">May 19, 2026</span>
+        </div>
+        
+        <div class="planner-content">
+          <div class="planner-editor-box">
+            <label for="day-task-input" class="input-label">What is your goal for this day?</label>
+            <div class="input-group">
+              <textarea id="day-task-input" placeholder="E.g. Morning meditation, study web development, workout, read 20 pages..." rows="3"></textarea>
+              <button id="save-task-btn" class="btn btn-accent">
+                <span>Save Goal</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="plan-preview-box">
+            <h4 class="section-sub-title">Goal Status</h4>
+            <div id="plan-status-display" class="plan-status-empty">
+              No goal set for this date yet. Use the field above to set one!
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Monthly Plan Overview Section -->
+      <section class="overview-card glass-panel">
+        <div class="card-header">
+          <h3 class="card-title">Monthly Focus Timeline</h3>
+          <span class="badge" id="timeline-count-badge">0 Goals Scheduled</span>
+        </div>
+        <div class="timeline-container" id="monthly-timeline">
+          <!-- Filled by Javascript with a gorgeous linear representation of goals this month -->
+          <div class="timeline-empty-state">
+            <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <p>No plans set for this month. Click any day in the calendar to start scheduling daily goals!</p>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Inspirational Wisdom Carousel -->
+      <section class="wisdom-card glass-panel">
+        <div class="quote-slider">
+          <div class="quote-slide active">
+            <p class="quote-body">"Rule your mind or it will rule you."</p>
+            <cite class="quote-author">— Horace</cite>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- App Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 Take Breath. Keep calm, stay clean, take control.</p>
+    </footer>
+  </div>
+
+  <!-- Smooth Action Toast Notifications Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Loading State Shimmer Screen -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="spinner">
+      <div class="double-bounce1"></div>
+      <div class="double-bounce2"></div>
+    </div>
+    <p>Centering your breathing space...</p>
+  </div>
+
+  <!-- Main JavaScript File -->
+  <script src="app.js"></script>
+</body>
+</html>
